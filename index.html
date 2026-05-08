@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotation & Revolution Adventure 🚀</title>
+<style>
+/* =============================================
+   FONTS & GLOBAL RESET
+   ============================================= */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --space-black: #03060f;
+  --deep-blue: #060d1f;
+  --nebula-blue: #0a1628;
+  --star-blue: #0d2244;
+  --accent-cyan: #00e5ff;
+  --accent-gold: #ffd600;
+  --accent-purple: #b24bff;
+  --accent-green: #00e676;
+  --accent-red: #ff3d71;
+  --text-primary: #e8f4fd;
+  --text-secondary: #7fb3d3;
+  --card-bg: rgba(10,22,40,0.85);
+  --card-border: rgba(0,229,255,0.2);
+  --glow-cyan: 0 0 20px rgba(0,229,255,0.4);
+  --glow-gold: 0 0 20px rgba(255,214,0,0.4);
+  --glow-purple: 0 0 20px rgba(178,75,255,0.4);
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Exo 2', sans-serif;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+html, body {
+  width: 100%; min-height: 100vh;
+  font-family: var(--font-body);
+  background: var(--space-black);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* =============================================
+   STARFIELD BACKGROUND
+   ============================================= */
+#starfield {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 20% 50%, #0a1628 0%, #03060f 60%);
+}
+.star {
+  position: absolute; border-radius: 50%;
+  background: white; animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+@keyframes twinkle {
+  0%,100% { opacity: var(--min-op, 0.2); transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+.shooting-star {
+  position: absolute; height: 2px; border-radius: 1px;
+  background: linear-gradient(90deg, white, transparent);
+  animation: shoot 4s linear infinite;
+  animation-delay: var(--del, 0s);
+  opacity: 0;
+}
+@keyframes shoot {
+  0% { transform: translateX(-200px) rotate(-30deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 200px)) rotate(-30deg); opacity: 0; }
+}
+
+/* =============================================
+   SCREENS & LAYOUT
+   ============================================= */
+#app { position: relative; z-index: 1; min-height: 100vh; }
+
+.screen {
+  display: none; min-height: 100vh;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; animation: fadeIn 0.5s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =============================================
+   CARDS & PANELS
+   ============================================= */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  padding: 30px;
+  box-shadow: var(--glow-cyan), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+.btn {
+  font-family: var(--font-display);
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 14px 28px; border-radius: 12px;
+  border: none; cursor: pointer;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.1); opacity: 0;
+  transition: opacity 0.2s;
+}
+.btn:hover::after { opacity: 1; }
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #006699, var(--accent-cyan));
+  color: var(--space-black);
+  box-shadow: var(--glow-cyan);
+}
+.btn-gold {
+  background: linear-gradient(135deg, #cc8800, var(--accent-gold));
+  color: var(--space-black);
+  box-shadow: var(--glow-gold);
+}
+.btn-purple {
+  background: linear-gradient(135deg, #6600cc, var(--accent-purple));
+  color: white;
+  box-shadow: var(--glow-purple);
+}
+.btn-danger {
+  background: linear-gradient(135deg, #cc0044, var(--accent-red));
+  color: white;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.btn-sm { padding: 8px 16px; font-size: 0.7rem; }
+
+/* =============================================
+   MAIN MENU
+   ============================================= */
+#screen-menu { gap: 40px; }
+
+.menu-logo {
+  text-align: center;
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.menu-logo .planet-icon {
+  font-size: 5rem; display: block;
+  filter: drop-shadow(0 0 20px rgba(0,229,255,0.6));
+}
+.menu-logo h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-gold), var(--accent-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1.2; margin-top: 10px;
+  text-shadow: none;
+}
+.menu-logo .subtitle {
+  font-size: 0.9rem; color: var(--text-secondary);
+  letter-spacing: 3px; text-transform: uppercase;
+  margin-top: 8px; -webkit-text-fill-color: var(--text-secondary);
+}
+
+.menu-buttons {
+  display: flex; flex-direction: column; gap: 14px;
+  width: 100%; max-width: 320px;
+}
+.menu-buttons .btn { width: 100%; font-size: 0.9rem; padding: 16px; }
+
+/* =============================================
+   INSTRUCTIONS MODAL
+   ============================================= */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--nebula-blue);
+  border: 1px solid var(--card-border);
+  border-radius: 24px; padding: 36px;
+  max-width: 560px; width: 100%;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--glow-cyan);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal-box h2 {
+  font-family: var(--font-display);
+  color: var(--accent-cyan); margin-bottom: 20px;
+  font-size: 1.2rem;
+}
+.modal-box p, .modal-box li {
+  color: var(--text-secondary); line-height: 1.7;
+  font-size: 0.95rem; margin-bottom: 8px;
+}
+.modal-box ul { padding-left: 20px; }
+.modal-box .highlight {
+  color: var(--accent-gold); font-weight: 600;
+  -webkit-text-fill-color: var(--accent-gold);
+}
+.modal-close-btn { margin-top: 24px; width: 100%; }
+
+/* =============================================
+   LEADERBOARD
+   ============================================= */
+#screen-leaderboard { gap: 24px; }
+.leaderboard-wrap { width: 100%; max-width: 560px; }
+.lb-header {
+  text-align: center; margin-bottom: 24px;
+}
+.lb-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem; color: var(--accent-gold);
+  text-shadow: var(--glow-gold);
+}
+.lb-row {
+  display: grid; grid-template-columns: 50px 1fr auto auto;
+  align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 12px;
+  margin-bottom: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: var(--transition);
+}
+.lb-row:hover { border-color: var(--accent-cyan); background: rgba(0,229,255,0.05); }
+.lb-rank {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: 1.1rem; text-align: center;
+}
+.lb-rank.gold { color: var(--accent-gold); text-shadow: var(--glow-gold); }
+.lb-rank.silver { color: #c0c0c0; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-name { font-weight: 600; font-size: 0.95rem; }
+.lb-score { color: var(--accent-cyan); font-weight: 700; font-family: var(--font-display); font-size: 0.85rem; }
+.lb-time { color: var(--text-secondary); font-size: 0.8rem; }
+.lb-empty { text-align: center; padding: 40px; color: var(--text-secondary); font-size: 0.9rem; }
+.lb-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+/* =============================================
+   NAME INPUT
+   ============================================= */
+.name-input-wrap {
+  display: flex; flex-direction: column; gap: 16px;
+  width: 100%; max-width: 400px; text-align: center;
+}
+.name-input-wrap h2 {
+  font-family: var(--font-display); font-size: 1.1rem; color: var(--accent-cyan);
+}
+.name-input-wrap input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--card-border);
+  border-radius: 12px; padding: 14px 18px;
+  color: var(--text-primary); font-family: var(--font-body);
+  font-size: 1rem; text-align: center;
+  outline: none; transition: var(--transition);
+}
+.name-input-wrap input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+/* =============================================
+   GAME SCREEN
+   ============================================= */
+#screen-game { justify-content: flex-start; padding-top: 0; }
+
+/* HUD */
+.hud {
+  width: 100%; background: rgba(3,6,15,0.9);
+  border-bottom: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
+  padding: 12px 20px;
+  display: flex; align-items: center; gap: 16px;
+  flex-wrap: wrap; position: sticky; top: 0; z-index: 10;
+}
+.hud-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; color: var(--text-secondary);
+}
+.hud-item .val {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 0.9rem; color: var(--accent-cyan);
+}
+.hud-item .val.urgent { color: var(--accent-red); animation: pulse 0.5s ease infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+.hud-spacer { flex: 1; }
+.hud-btns { display: flex; gap: 8px; }
+
+/* Progress Bar */
+.progress-bar-wrap {
+  width: 100%; height: 4px; background: rgba(255,255,255,0.08);
+  border-radius: 2px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  transition: width 0.5s ease;
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+/* Game Content */
+.game-content {
+  width: 100%; max-width: 900px; margin: 0 auto;
+  padding: 24px 20px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+.level-title {
+  font-family: var(--font-display); font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--accent-gold); text-align: center;
+  text-shadow: var(--glow-gold);
+}
+
+/* Question Panel */
+.question-panel {
+  text-align: center;
+}
+.question-number {
+  font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-secondary); margin-bottom: 8px;
+}
+.question-text {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  font-weight: 600; line-height: 1.5;
+  color: var(--text-primary); margin-bottom: 6px;
+}
+.question-hint {
+  font-size: 0.82rem; color: var(--accent-purple);
+  min-height: 20px; opacity: 0;
+  transition: opacity 0.3s;
+}
+.question-hint.visible { opacity: 1; }
+
+/* Drag Area */
+.drag-area {
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* Draggables */
+.draggables-pool {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center; min-height: 60px;
+  padding: 16px; border-radius: 16px;
+  border: 1px dashed rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.02);
+}
+
+.drag-item {
+  padding: 10px 18px; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(178,75,255,0.1));
+  border: 1px solid rgba(0,229,255,0.3);
+  color: var(--text-primary); font-weight: 600; font-size: 0.9rem;
+  cursor: grab; transition: var(--transition);
+  white-space: nowrap;
+  touch-action: none;
+}
+.drag-item:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-2px) scale(1.03);
+}
+.drag-item.dragging {
+  opacity: 0.4; cursor: grabbing;
+}
+.drag-item.placed { display: none; }
+.drag-item.correct-anim {
+  animation: correctBounce 0.5s ease;
+  border-color: var(--accent-green); background: rgba(0,230,118,0.15);
+}
+.drag-item.wrong-anim { animation: wrongShake 0.4s ease; }
+
+@keyframes correctBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes wrongShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* Drop Zones */
+.drop-zones {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.drop-zone-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 12px;
+}
+.drop-zone-label {
+  font-size: 0.88rem; color: var(--text-secondary);
+  padding: 4px 0; text-align: right;
+  line-height: 1.3; flex-shrink: 0; max-width: 200px;
+}
+.drop-zone {
+  min-height: 48px; border-radius: 12px;
+  border: 2px dashed rgba(0,229,255,0.25);
+  background: rgba(0,229,255,0.03);
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px 12px; transition: var(--transition);
+  cursor: pointer; flex: 1;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--accent-cyan);
+  background: rgba(0,229,255,0.08);
+  box-shadow: var(--glow-cyan);
+}
+.drop-zone .placeholder {
+  font-size: 0.78rem; color: rgba(255,255,255,0.2);
+  font-style: italic;
+}
+.drop-zone.filled { border-style: solid; cursor: default; }
+.drop-zone.correct { border-color: var(--accent-green); background: rgba(0,230,118,0.1); }
+.drop-zone.incorrect { border-color: var(--accent-red); background: rgba(255,61,113,0.1); }
+.drop-zone .placed-item {
+  padding: 8px 14px; border-radius: 8px;
+  font-weight: 600; font-size: 0.88rem;
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(178,75,255,0.2));
+  color: var(--text-primary);
+  cursor: pointer; transition: var(--transition);
+}
+.drop-zone .placed-item:hover { opacity: 0.7; }
+
+/* Multi-column zones for L3 */
+.drop-zones.multi-col {
+  flex-direction: row; flex-wrap: wrap; gap: 12px;
+}
+.drop-zones.multi-col .drop-zone-col {
+  flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 8px;
+}
+.drop-zones.multi-col .col-title {
+  font-family: var(--font-display); font-size: 0.75rem;
+  color: var(--accent-gold); text-align: center;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 6px; border-radius: 8px;
+  background: rgba(255,214,0,0.08);
+  border: 1px solid rgba(255,214,0,0.2);
+}
+.drop-zones.multi-col .drop-zone {
+  min-height: 44px; font-size: 0.8rem;
+}
+
+/* Feedback Banner */
+.feedback-banner {
+  padding: 12px 20px; border-radius: 12px;
+  text-align: center; font-weight: 700; font-size: 0.95rem;
+  display: none; animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+.feedback-banner.correct-feedback {
+  display: block; background: rgba(0,230,118,0.15);
+  border: 1px solid var(--accent-green); color: var(--accent-green);
+}
+.feedback-banner.incorrect-feedback {
+  display: block; background: rgba(255,61,113,0.15);
+  border: 1px solid var(--accent-red); color: var(--accent-red);
+}
+
+/* Question Nav */
+.question-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* =============================================
+   LEVEL COMPLETE / END SCREEN
+   ============================================= */
+#screen-levelcomplete, #screen-end { gap: 28px; }
+
+.celebration {
+  text-align: center; animation: float 3s ease-in-out infinite;
+}
+.celebration .big-icon { font-size: 5rem; display: block; }
+.celebration h2 {
+  font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 1.8rem);
+  margin-top: 12px;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px; width: 100%; max-width: 480px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--card-border); border-radius: 14px;
+  padding: 16px; text-align: center;
+}
+.stat-box .stat-val {
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 900;
+  color: var(--accent-cyan); display: block; margin-bottom: 4px;
+}
+.stat-box .stat-label { font-size: 0.75rem; color: var(--text-secondary); }
+
+.stars-display { display: flex; gap: 8px; justify-content: center; font-size: 2.2rem; }
+
+.achievement-badge {
+  text-align: center; padding: 16px 28px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(178,75,255,0.15), rgba(0,229,255,0.15));
+  border: 1px solid var(--accent-purple);
+  box-shadow: var(--glow-purple);
+}
+.achievement-badge .badge-title {
+  font-family: var(--font-display); font-size: 0.7rem;
+  letter-spacing: 2px; color: var(--text-secondary); display: block; margin-bottom: 6px;
+}
+.achievement-badge .badge-name {
+  font-family: var(--font-display); font-size: 1.1rem;
+  color: var(--accent-purple); font-weight: 700;
+}
+
+.end-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* =============================================
+   ORBIT ANIMATION (Level 2 flavor)
+   ============================================= */
+.orbit-visual {
+  position: relative; width: 200px; height: 200px;
+  margin: 0 auto 10px;
+}
+.orbit-ring {
+  position: absolute; inset: 10px;
+  border: 1px dashed rgba(0,229,255,0.25); border-radius: 50%;
+}
+.orbit-sun {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 2.5rem; filter: drop-shadow(0 0 12px #ffd600);
+  animation: spinSlow 20s linear infinite;
+}
+.orbit-earth {
+  position: absolute; font-size: 1.4rem;
+  top: 50%; left: 50%;
+  transform-origin: -80px 0;
+  transform: rotate(0deg) translateX(-80px) translateY(-50%);
+  animation: orbit 8s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(0,229,255,0.8));
+}
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(-80px) translateY(-50%); }
+  to { transform: rotate(360deg) translateX(-80px) translateY(-50%); }
+}
+@keyframes spinSlow {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+/* =============================================
+   PARTICLES / CONFETTI
+   ============================================= */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px;
+  pointer-events: none; z-index: 999;
+  border-radius: 2px;
+  animation: confettiFall var(--dur, 2s) ease-in forwards;
+  animation-delay: var(--del, 0s);
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* =============================================
+   TIMER BAR
+   ============================================= */
+.timer-bar-wrap {
+  width: 100%; height: 6px; background: rgba(255,255,255,0.08);
+  border-radius: 3px; overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-gold), var(--accent-red));
+  transition: width 1s linear;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 600px) {
+  .hud { gap: 10px; }
+  .hud-item .val { font-size: 0.8rem; }
+  .drop-zone-row { grid-template-columns: 1fr; }
+  .drop-zone-label { text-align: left; max-width: 100%; }
+  .drag-item { font-size: 0.8rem; padding: 8px 12px; }
+  .modal-box { padding: 24px 18px; }
+  .card { padding: 20px; }
+}
+@media (max-width: 400px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* =============================================
+   MISC UTILITIES
+   ============================================= */
+.text-cyan { color: var(--accent-cyan); }
+.text-gold { color: var(--accent-gold); }
+.text-purple { color: var(--accent-purple); }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.gap-12 { gap: 12px; }
+.w-full { width: 100%; }
+.max-w-md { max-width: 480px; }
+.text-center { text-align: center; }
+
+/* =============================================
+   PAUSE OVERLAY
+   ============================================= */
+#pause-overlay {
+  display: none; position: fixed; inset: 0; z-index: 50;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+}
+#pause-overlay.active { display: flex; }
+.pause-box {
+  background: var(--nebula-blue); border: 1px solid var(--card-border);
+  border-radius: 24px; padding: 40px; text-align: center;
+  box-shadow: var(--glow-purple);
+}
+.pause-box h2 { font-family: var(--font-display); color: var(--accent-purple); margin-bottom: 24px; }
+.pause-box .btn { margin: 6px; min-width: 140px; }
+
+/* =============================================
+   SCROLLBAR
+   ============================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--space-black); }
+::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div id="starfield"></div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- ===== MAIN MENU ===== -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-logo">
+      <span class="planet-icon">🪐</span>
+      <h1>Rotation & Revolution<br>Adventure</h1>
+      <div class="subtitle">Space Science Mission</div>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn btn-primary" onclick="showNameInput()">🚀 Start Mission</button>
+      <button class="btn btn-gold" onclick="showModal('modal-instructions')">📖 Instructions</button>
+      <button class="btn btn-purple" onclick="showScreen('screen-leaderboard'); renderLeaderboard()">🏆 Leaderboard</button>
+    </div>
+    <div style="margin-top:10px; font-size:0.75rem; color:var(--text-secondary); text-align:center; opacity:0.6;">
+      3 Levels · 15 Questions · Drag & Drop
+    </div>
+  </div>
+
+  <!-- ===== NAME INPUT SCREEN ===== -->
+  <div id="screen-name" class="screen">
+    <div class="card name-input-wrap" style="max-width:380px;">
+      <span style="font-size:3rem; text-align:center;">👨‍🚀</span>
+      <h2>Enter Your Name</h2>
+      <p style="color:var(--text-secondary); font-size:0.85rem; text-align:center;">Your name will appear on the leaderboard</p>
+      <input type="text" id="player-name-input" placeholder="Space Explorer..." maxlength="24" />
+      <button class="btn btn-primary w-full" onclick="startGame()">Begin Adventure 🚀</button>
+      <button class="btn btn-ghost w-full" onclick="showScreen('screen-menu')">← Back</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="screen-game" class="screen" style="justify-content:flex-start; align-items:stretch; padding:0;">
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-item">🪐 <span class="val" id="hud-level">1/3</span></div>
+      <div class="hud-item">⭐ <span class="val" id="hud-score">0</span></div>
+      <div class="hud-item">❓ <span class="val" id="hud-q">1/5</span></div>
+      <div class="hud-item">⏱ <span class="val" id="hud-timer">--</span></div>
+      <div class="hud-spacer"></div>
+      <div class="hud-btns">
+        <button class="btn btn-sm btn-ghost" onclick="togglePause()">⏸</button>
+        <button class="btn btn-sm btn-gold" onclick="showHint()">💡 Hint</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+
+    <!-- Timer Bar (Level 3) -->
+    <div class="timer-bar-wrap" id="timer-bar-wrap" style="display:none;">
+      <div class="timer-bar-fill" id="timer-bar-fill" style="width:100%"></div>
+    </div>
+
+    <!-- Game Content -->
+    <div class="game-content">
+      <div class="level-title" id="game-level-title"></div>
+
+      <!-- Optional orbit visual for level 2 -->
+      <div id="orbit-container" style="display:none;">
+        <div class="orbit-visual">
+          <div class="orbit-ring"></div>
+          <div class="orbit-sun">☀️</div>
+          <div class="orbit-earth">🌍</div>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <div class="question-panel card">
+        <div class="question-number" id="q-number">Question 1 of 5</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="question-hint" id="q-hint"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="feedback-banner" id="feedback-banner"></div>
+
+      <!-- Drag Area -->
+      <div class="drag-area card">
+        <div style="font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:12px;">
+          Drag the correct answer ↓
+        </div>
+        <div class="draggables-pool" id="draggables-pool"></div>
+        <div style="height:16px;"></div>
+        <div id="drop-zones-container"></div>
+      </div>
+
+      <!-- Nav -->
+      <div class="question-nav">
+        <button class="btn btn-ghost btn-sm" onclick="retryQuestion()">🔄 Retry</button>
+        <button class="btn btn-primary btn-sm" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+
+  </div><!-- /screen-game -->
+
+  <!-- ===== LEVEL COMPLETE ===== -->
+  <div id="screen-levelcomplete" class="screen">
+    <div class="celebration">
+      <span class="big-icon" id="lc-icon">🎉</span>
+      <h2 id="lc-title">Level Complete!</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-val" id="lc-score">0</span><span class="stat-label">Score</span></div>
+      <div class="stat-box"><span class="stat-val" id="lc-accuracy">0%</span><span class="stat-label">Accuracy</span></div>
+      <div class="stat-box"><span class="stat-val" id="lc-correct">0/5</span><span class="stat-label">Correct</span></div>
+      <div class="stat-box"><span class="stat-val" id="lc-time">0s</span><span class="stat-label">Time</span></div>
+    </div>
+    <div class="stars-display" id="lc-stars"></div>
+    <div class="end-actions">
+      <button class="btn btn-gold" id="lc-next-btn" onclick="nextLevel()">Next Level 🚀</button>
+      <button class="btn btn-ghost btn-sm" onclick="replayLevel()">↩ Replay Level</button>
+    </div>
+  </div>
+
+  <!-- ===== END SCREEN ===== -->
+  <div id="screen-end" class="screen">
+    <div class="celebration">
+      <span class="big-icon">🏆</span>
+      <h2>Mission Complete!</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-val" id="end-score">0</span><span class="stat-label">Total Score</span></div>
+      <div class="stat-box"><span class="stat-val" id="end-accuracy">0%</span><span class="stat-label">Accuracy</span></div>
+      <div class="stat-box"><span class="stat-val" id="end-correct">0/15</span><span class="stat-label">Correct</span></div>
+      <div class="stat-box"><span class="stat-val" id="end-time">0s</span><span class="stat-label">Total Time</span></div>
+    </div>
+    <div class="stars-display" id="end-stars"></div>
+    <div class="achievement-badge">
+      <span class="badge-title">🏅 ACHIEVEMENT UNLOCKED</span>
+      <div class="badge-name" id="end-badge"></div>
+    </div>
+    <div class="end-actions">
+      <button class="btn btn-primary" onclick="endSaveScore()">💾 Save Score</button>
+      <button class="btn btn-gold" onclick="showScreen('screen-menu'); resetAll()">🏠 Main Menu</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetAll(); startGame()">🔄 Play Again</button>
+    </div>
+  </div>
+
+  <!-- ===== LEADERBOARD SCREEN ===== -->
+  <div id="screen-leaderboard" class="screen">
+    <div class="leaderboard-wrap">
+      <div class="lb-header">
+        <span style="font-size:2.5rem;">🏆</span>
+        <h2>Top Space Explorers</h2>
+        <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:6px;">Hall of Fame · Best Scores</p>
+      </div>
+      <div id="lb-list"></div>
+      <div class="lb-actions">
+        <button class="btn btn-ghost btn-sm" onclick="showScreen('screen-menu')">← Back</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmResetLeaderboard()">🗑 Reset (Teacher)</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ===== MODALS ===== -->
+<div id="modal-instructions" class="modal-overlay">
+  <div class="modal-box">
+    <h2>🚀 How to Play</h2>
+    <p><span class="highlight">Objective:</span> Match each answer to the correct description by dragging!</p>
+    <ul>
+      <li>Drag the <span class="highlight">answer tiles</span> from the pool to the matching drop zones.</li>
+      <li>You earn <span class="highlight">100 points</span> per correct answer, minus 10 for wrong attempts.</li>
+      <li>Level 3 has a <span class="highlight">timer</span> — answer faster for bonus points!</li>
+      <li>Use the 💡 <span class="highlight">Hint</span> button if you're stuck (costs 20 points).</li>
+      <li>Click a placed answer to <span class="highlight">return</span> it to the pool.</li>
+    </ul>
+    <p style="margin-top:14px;"><span class="highlight">Levels:</span></p>
+    <ul>
+      <li>🌍 Level 1 — Rotation Basics</li>
+      <li>☀️ Level 2 — Revolution Challenge</li>
+      <li>🌟 Level 3 — Master Puzzle (timed!)</li>
+    </ul>
+    <button class="btn btn-primary modal-close-btn" onclick="closeModal('modal-instructions')">Got it! 🚀</button>
+  </div>
+</div>
+
+<div id="modal-confirm-reset" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px; text-align:center;">
+    <h2>⚠️ Reset Leaderboard?</h2>
+    <p>This will permanently delete all saved scores. This action is for teachers only.</p>
+    <div style="display:flex; gap:12px; margin-top:24px; justify-content:center;">
+      <button class="btn btn-danger" onclick="resetLeaderboard()">Yes, Reset</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm-reset')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div id="pause-overlay">
+  <div class="pause-box card">
+    <h2>⏸ Paused</h2>
+    <div>
+      <button class="btn btn-primary" onclick="togglePause()">▶ Resume</button><br>
+      <button class="btn btn-ghost" onclick="replayLevel()" style="margin-top:12px;">↩ Restart Level</button><br>
+      <button class="btn btn-ghost" onclick="showScreen('screen-menu'); resetAll()" style="margin-top:8px;">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT
+     ============================================= -->
+<script>
+"use strict";
+
+// =====================================
+// TEACHER EDITABLE CONTENT AREA
+// =====================================
+// Edit questions, answers, hints, and settings below.
+// Each level has exactly 5 questions.
+// Format: { question, answer, options (include answer + distractors), hint, type }
+// Types: "match-one" = drag one answer to one zone
+//        "multi-match" = drag N answers to N zones (level 3)
+// =====================================
+
+const GAME_CONFIG = {
+  pointsPerCorrect: 100,
+  pointsPerWrong: -10,
+  pointsPerHint: -20,
+  level3TimerSeconds: 45,     // Seconds per question in Level 3
+  level3BonusMultiplier: 2,   // Score multiplier for fast answers in L3
+  maxLeaderboardEntries: 10,
+  leaderboardKey: 'rotRevLeaderboard_v1',
+  playerNameKey: 'rotRevPlayerName',
+
+  // Level titles (editable)
+  levelTitles: [
+    '🌍 Level 1: Rotation Basics',
+    '☀️ Level 2: Revolution Challenge',
+    '🌟 Level 3: Master Puzzle'
+  ],
+  levelIcons: ['🌍','☀️','🌟'],
+  levelCompleteTitles: ['Rotation Mastered!','Revolution Champion!','Space Master!'],
+  levelCompleteIcons: ['🌍','☀️','🏆'],
+};
+
+// =====================================
+// LEVEL 1 – ROTATION BASICS
+// Drag one answer to one drop zone
+// =====================================
+const LEVEL1_QUESTIONS = [
+  {
+    question: "How long does one complete rotation of the Earth take?",
+    zones: [{ label: "Rotation Period" }],
+    answer: "24 Hours",
+    options: ["24 Hours","365 Days","12 Hours","30 Days"],
+    hint: "Think about how long a full day-and-night cycle lasts!"
+  },
+  {
+    question: "What does Earth's rotation cause?",
+    zones: [{ label: "Main Effect" }],
+    answer: "Day and Night",
+    options: ["Day and Night","The Seasons","Leap Year","Solar Eclipse"],
+    hint: "It's why the Sun rises in the morning and sets in the evening."
+  },
+  {
+    question: "In which direction does Earth rotate when viewed from the North Pole?",
+    zones: [{ label: "Direction of Rotation" }],
+    answer: "Counterclockwise",
+    options: ["Counterclockwise","Clockwise","North to South","South to North"],
+    hint: "This is also the direction from West to East on the surface."
+  },
+  {
+    question: "What is the imaginary line around which Earth rotates?",
+    zones: [{ label: "Axis of Rotation" }],
+    answer: "Earth's Axis",
+    options: ["Earth's Axis","The Equator","The Prime Meridian","The Orbit"],
+    hint: "It runs from the North Pole to the South Pole."
+  },
+  {
+    question: "What rotates because Earth spins?",
+    zones: [{ label: "Apparent Movement" }],
+    answer: "The Sun (appears to move)",
+    options: ["The Sun (appears to move)","The Moon","Other Planets","The Stars only"],
+    hint: "From our view on Earth, it looks like something else is moving across the sky."
+  }
+];
+
+// =====================================
+// LEVEL 2 – REVOLUTION CHALLENGE
+// Drag one answer to one drop zone
+// =====================================
+const LEVEL2_QUESTIONS = [
+  {
+    question: "How long does one complete revolution of Earth around the Sun take?",
+    zones: [{ label: "Revolution Period" }],
+    answer: "365.25 Days",
+    options: ["365.25 Days","24 Hours","30 Days","12 Months exactly"],
+    hint: "That extra 0.25 adds up to an extra day every 4 years!"
+  },
+  {
+    question: "What does Earth's revolution around the Sun cause?",
+    zones: [{ label: "Main Effect" }],
+    answer: "The Seasons",
+    options: ["The Seasons","Day and Night","Time Zones","Moonrise"],
+    hint: "Summer, Autumn, Winter, Spring — which motion creates these?"
+  },
+  {
+    question: "What is the path Earth follows as it orbits the Sun?",
+    zones: [{ label: "Orbit Shape" }],
+    answer: "Ellipse (Oval)",
+    options: ["Ellipse (Oval)","Perfect Circle","Spiral","Straight Line"],
+    hint: "It's slightly squashed — not a perfect circle!"
+  },
+  {
+    question: "Why do we add a Leap Day (Feb 29) every 4 years?",
+    zones: [{ label: "Reason for Leap Year" }],
+    answer: "Extra 0.25 day per revolution",
+    options: ["Extra 0.25 day per revolution","Earth spins faster","Gravity changes","Moon alignment"],
+    hint: "The revolution takes slightly more than 365 whole days."
+  },
+  {
+    question: "When Earth is tilted TOWARD the Sun, what season is it in the Northern Hemisphere?",
+    zones: [{ label: "Season" }],
+    answer: "Summer",
+    options: ["Summer","Winter","Autumn","Spring"],
+    hint: "More direct sunlight = warmer temperatures!"
+  }
+];
+
+// =====================================
+// LEVEL 3 – ROTATION vs REVOLUTION MASTER PUZZLE
+// Each question: drag 2 answers to correct categories
+// =====================================
+const LEVEL3_QUESTIONS = [
+  {
+    question: "Classify these two statements into the correct category:",
+    items: [
+      { text: "Causes Day & Night", correctZone: "rotation" },
+      { text: "Causes the Seasons", correctZone: "revolution" }
+    ],
+    hint: "Day/Night = spinning; Seasons = orbiting around the Sun."
+  },
+  {
+    question: "Which motion matches each time period?",
+    items: [
+      { text: "Takes 24 Hours", correctZone: "rotation" },
+      { text: "Takes ~365 Days", correctZone: "revolution" }
+    ],
+    hint: "A day = one spin; A year = one orbit."
+  },
+  {
+    question: "Classify: Which motion creates each effect?",
+    items: [
+      { text: "Creates Time Zones", correctZone: "rotation" },
+      { text: "Creates Leap Year", correctZone: "revolution" }
+    ],
+    hint: "Time zones come from spinning; Leap Year from the orbit math."
+  },
+  {
+    question: "Sort these descriptions into the correct column:",
+    items: [
+      { text: "Earth spins on its axis", correctZone: "rotation" },
+      { text: "Earth orbits the Sun", correctZone: "revolution" }
+    ],
+    hint: "Spin = rotation; Orbit = revolution."
+  },
+  {
+    question: "Which motion is responsible for each of these?",
+    items: [
+      { text: "The Sun appears to rise", correctZone: "rotation" },
+      { text: "Northern Hemisphere has Summer", correctZone: "revolution" }
+    ],
+    hint: "The Sun seems to rise because Earth spins; seasons come from Earth's orbit and tilt."
+  }
+];
+
+const ALL_LEVELS = [LEVEL1_QUESTIONS, LEVEL2_QUESTIONS, LEVEL3_QUESTIONS];
+
+// =====================================
+// ACHIEVEMENT TITLES
+// =====================================
+const ACHIEVEMENTS = [
+  { minScore: 0,    title: "🛸 Orbit Rookie" },
+  { minScore: 500,  title: "🌍 Earth Observer" },
+  { minScore: 800,  title: "☀️ Solar Apprentice" },
+  { minScore: 1100, title: "🚀 Space Scientist" },
+  { minScore: 1350, title: "🌟 Master Astronomer" },
+  { minScore: 1500, title: "🏆 Galactic Champion" },
+];
+
+// =====================================
+// GAME STATE
+// =====================================
+let state = {
+  playerName: '',
+  currentLevel: 0,         // 0-indexed
+  currentQuestion: 0,
+  score: 0,
+  totalCorrect: 0,
+  totalAttempts: 0,
+  levelStartTime: 0,
+  gameStartTime: 0,
+  levelQuestions: [],       // shuffled questions for this level
+  questionOrder: [],
+  answered: false,
+  paused: false,
+  hintUsed: false,
+  // Level stats per level
+  levelStats: [],
+  // Timer (L3)
+  timerInterval: null,
+  timerRemaining: 0,
+  timerStarted: false,
+  // drag state
+  draggingItem: null,
+  draggingEl: null,
+  touchOffsetX: 0,
+  touchOffsetY: 0,
+  ghostEl: null,
+};
+
+// =====================================
+// STARFIELD
+// =====================================
+function buildStarfield() {
+  const sf = document.getElementById('starfield');
+  let html = '';
+  for (let i = 0; i < 160; i++) {
+    const x = Math.random()*100, y = Math.random()*100;
+    const s = Math.random()*2+0.5;
+    const dur = (Math.random()*4+2).toFixed(1);
+    const del = (Math.random()*5).toFixed(1);
+    const op = (Math.random()*0.5+0.1).toFixed(2);
+    html += `<div class="star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--dur:${dur}s;--del:-${del}s;--min-op:${op}"></div>`;
+  }
+  for (let i = 0; i < 5; i++) {
+    const y = Math.random()*60+10;
+    const w = Math.random()*100+80;
+    const del = (Math.random()*12).toFixed(1);
+    html += `<div class="shooting-star" style="top:${y}%;width:${w}px;--del:${del}s;"></div>`;
+  }
+  sf.innerHTML = html;
+}
+
+// =====================================
+// SCREEN MANAGEMENT
+// =====================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// =====================================
+// NAME INPUT
+// =====================================
+function showNameInput() {
+  const saved = localStorage.getItem(GAME_CONFIG.playerNameKey) || '';
+  document.getElementById('player-name-input').value = saved;
+  showScreen('screen-name');
+  setTimeout(() => document.getElementById('player-name-input').focus(), 300);
+}
+
+document.getElementById('player-name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startGame();
+});
+
+// =====================================
+// GAME FLOW
+// =====================================
+function startGame() {
+  const nameEl = document.getElementById('player-name-input');
+  const name = nameEl.value.trim() || 'Space Explorer';
+  state.playerName = name;
+  localStorage.setItem(GAME_CONFIG.playerNameKey, name);
+
+  state.currentLevel = 0;
+  state.score = 0;
+  state.totalCorrect = 0;
+  state.totalAttempts = 0;
+  state.levelStats = [];
+  state.gameStartTime = Date.now();
+
+  loadLevel(0);
+}
+
+function loadLevel(levelIdx) {
+  state.currentLevel = levelIdx;
+  state.currentQuestion = 0;
+  state.levelStartTime = Date.now();
+  state.levelQuestions = shuffle([...ALL_LEVELS[levelIdx]]);
+
+  // Show orbit visual only for L2
+  document.getElementById('orbit-container').style.display = levelIdx === 1 ? 'block' : 'none';
+  // Show timer bar for L3
+  document.getElementById('timer-bar-wrap').style.display = levelIdx === 2 ? 'block' : 'none';
+
+  document.getElementById('game-level-title').textContent = GAME_CONFIG.levelTitles[levelIdx];
+  updateHUD();
+  showScreen('screen-game');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQ();
+  state.answered = false;
+  state.hintUsed = false;
+
+  // Reset hint
+  const hintEl = document.getElementById('q-hint');
+  hintEl.textContent = '';
+  hintEl.classList.remove('visible');
+
+  // Reset feedback
+  hideFeedback();
+
+  // Update HUD
+  document.getElementById('hud-q').textContent = `${state.currentQuestion+1}/5`;
+  document.getElementById('q-number').textContent = `Question ${state.currentQuestion+1} of 5`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('next-btn').disabled = true;
+
+  // Progress
+  const total = 5;
+  const lvlBase = state.currentLevel * (100/3);
+  const qPct = (state.currentQuestion / total) * (100/3);
+  document.getElementById('progress-bar').style.width = (lvlBase + qPct) + '%';
+
+  // Build drag UI
+  if (state.currentLevel < 2) buildMatchOneUI(q);
+  else buildMultiMatchUI(q);
+
+  // L3 Timer
+  if (state.currentLevel === 2) startTimer();
+  else stopTimer();
+}
+
+function nextQuestion() {
+  state.currentQuestion++;
+  if (state.currentQuestion >= 5) {
+    finishLevel();
+  } else {
+    loadQuestion();
+  }
+}
+
+function retryQuestion() {
+  if (state.answered) return;
+  loadQuestion();
+}
+
+function finishLevel() {
+  stopTimer();
+  const elapsed = Math.round((Date.now() - state.levelStartTime) / 1000);
+  const lvlCorrect = state.levelStats.filter((_, i) =>
+    i >= state.currentLevel * 5 && i < (state.currentLevel+1)*5
+  ).length;
+
+  // Count level-specific correct
+  const allStats = [...state.levelStats];
+  const levelCorrect = state.levelStats.length - (state.currentLevel * 5);
+  // Simpler: track per-level
+  showLevelComplete(elapsed);
+}
+
+function showLevelComplete(elapsed) {
+  const lvl = state.currentLevel;
+  const lvlStats = getLevelStats();
+
+  document.getElementById('lc-icon').textContent = GAME_CONFIG.levelCompleteIcons[lvl];
+  document.getElementById('lc-title').textContent = GAME_CONFIG.levelCompleteTitles[lvl];
+  document.getElementById('lc-score').textContent = state.score;
+  document.getElementById('lc-accuracy').textContent = getAccuracy() + '%';
+  document.getElementById('lc-correct').textContent = state.totalCorrect + '/' + ((lvl+1)*5);
+  document.getElementById('lc-time').textContent = elapsed + 's';
+  document.getElementById('lc-stars').innerHTML = getStarsHTML(lvlStats.accuracy);
+
+  const nextBtn = document.getElementById('lc-next-btn');
+  if (lvl >= 2) {
+    nextBtn.textContent = '🏆 See Final Score';
+    nextBtn.onclick = showEndScreen;
+  } else {
+    nextBtn.textContent = 'Next Level 🚀';
+    nextBtn.onclick = () => nextLevel();
+  }
+
+  confetti();
+  showScreen('screen-levelcomplete');
+}
+
+function nextLevel() {
+  if (state.currentLevel < 2) loadLevel(state.currentLevel + 1);
+  else showEndScreen();
+}
+
+function replayLevel() {
+  loadLevel(state.currentLevel);
+}
+
+function showEndScreen() {
+  const elapsed = Math.round((Date.now() - state.gameStartTime) / 1000);
+  const accuracy = getAccuracy();
+  document.getElementById('end-score').textContent = state.score;
+  document.getElementById('end-accuracy').textContent = accuracy + '%';
+  document.getElementById('end-correct').textContent = state.totalCorrect + '/15';
+  document.getElementById('end-time').textContent = elapsed + 's';
+  document.getElementById('end-stars').innerHTML = getStarsHTML(accuracy);
+  document.getElementById('end-badge').textContent = getAchievement(state.score);
+  confetti(60);
+  showScreen('screen-end');
+}
+
+function endSaveScore() {
+  const elapsed = Math.round((Date.now() - state.gameStartTime) / 1000);
+  saveScore(state.playerName, state.score, elapsed, getAccuracy());
+  showScreen('screen-leaderboard');
+  renderLeaderboard();
+}
+
+function resetAll() {
+  stopTimer();
+  state.score = 0; state.totalCorrect = 0; state.totalAttempts = 0;
+  state.currentLevel = 0; state.currentQuestion = 0;
+  state.levelStats = [];
+}
+
+// =====================================
+// HELPER: current question
+// =====================================
+function currentQ() { return state.levelQuestions[state.currentQuestion]; }
+
+function getLevelStats() {
+  const correct = state.totalCorrect;
+  const attempts = state.totalAttempts || 1;
+  return { accuracy: Math.round((correct/attempts)*100) };
+}
+
+function getAccuracy() {
+  if (!state.totalAttempts) return 0;
+  return Math.round((state.totalCorrect / state.totalAttempts) * 100);
+}
+
+function getStarsHTML(pct) {
+  let stars = pct >= 80 ? 3 : pct >= 50 ? 2 : 1;
+  return ['⭐','⭐','⭐'].map((s,i) => `<span style="opacity:${i<stars?1:0.25}">${s}</span>`).join('');
+}
+
+function getAchievement(score) {
+  let best = ACHIEVEMENTS[0];
+  for (const a of ACHIEVEMENTS) { if (score >= a.minScore) best = a; }
+  return best.title;
+}
+
+// =====================================
+// HUD
+// =====================================
+function updateHUD() {
+  document.getElementById('hud-level').textContent = `${state.currentLevel+1}/3`;
+  document.getElementById('hud-score').textContent = state.score;
+  document.getElementById('hud-q').textContent = `${state.currentQuestion+1}/5`;
+}
+
+function addScore(pts) {
+  state.score = Math.max(0, state.score + pts);
+  document.getElementById('hud-score').textContent = state.score;
+  // Pop animation
+  const el = document.getElementById('hud-score');
+  el.animate([{transform:'scale(1.4)',color:'#ffd600'},{transform:'scale(1)',color:'#00e5ff'}],{duration:400});
+}
+
+// =====================================
+// HINT
+// =====================================
+function showHint() {
+  if (state.answered) return;
+  const q = currentQ();
+  const hintEl = document.getElementById('q-hint');
+  const hintText = state.currentLevel < 2 ? q.hint : q.hint;
+  hintEl.textContent = '💡 ' + (hintText || 'No hint available.');
+  hintEl.classList.add('visible');
+  if (!state.hintUsed) {
+    state.hintUsed = true;
+    addScore(GAME_CONFIG.pointsPerHint);
+  }
+}
+
+// =====================================
+// TIMER (Level 3)
+// =====================================
+function startTimer() {
+  stopTimer();
+  state.timerRemaining = GAME_CONFIG.level3TimerSeconds;
+  state.timerStarted = true;
+  const fill = document.getElementById('timer-bar-fill');
+  const hud = document.getElementById('hud-timer');
+  fill.style.width = '100%';
+
+  state.timerInterval = setInterval(() => {
+    if (state.paused || state.answered) return;
+    state.timerRemaining--;
+    const pct = (state.timerRemaining / GAME_CONFIG.level3TimerSeconds) * 100;
+    fill.style.width = pct + '%';
+    hud.textContent = state.timerRemaining + 's';
+    if (state.timerRemaining <= 10) hud.classList.add('urgent');
+    else hud.classList.remove('urgent');
+    if (state.timerRemaining <= 0) {
+      clearInterval(state.timerInterval);
+      hud.classList.remove('urgent');
+      showFeedback(false, "⏰ Time's up! Moving on...");
+      setTimeout(nextQuestion, 1500);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+  const hud = document.getElementById('hud-timer');
+  hud.textContent = '--'; hud.classList.remove('urgent');
+  document.getElementById('timer-bar-fill').style.width = '100%';
+}
+
+// =====================================
+// PAUSE
+// =====================================
+function togglePause() {
+  state.paused = !state.paused;
+  document.getElementById('pause-overlay').classList.toggle('active', state.paused);
+}
+
+// =====================================
+// FEEDBACK
+// =====================================
+function showFeedback(correct, msg) {
+  const el = document.getElementById('feedback-banner');
+  el.className = 'feedback-banner ' + (correct ? 'correct-feedback' : 'incorrect-feedback');
+  el.textContent = msg;
+}
+function hideFeedback() {
+  const el = document.getElementById('feedback-banner');
+  el.className = 'feedback-banner';
+}
+
+// =====================================
+// LEVEL 1 & 2: MATCH-ONE UI
+// =====================================
+function buildMatchOneUI(q) {
+  const pool = document.getElementById('draggables-pool');
+  const zonesContainer = document.getElementById('drop-zones-container');
+
+  const shuffled = shuffle([...q.options]);
+
+  pool.innerHTML = shuffled.map(opt =>
+    `<div class="drag-item" data-val="${esc(opt)}" draggable="true">${esc(opt)}</div>`
+  ).join('');
+
+  const zone = q.zones[0];
+  zonesContainer.innerHTML = `
+    <div class="drop-zones">
+      <div class="drop-zone-row">
+        <div class="drop-zone" id="dz-0" data-zone="0">
+          <span class="placeholder">Drop answer here</span>
+        </div>
+        <div class="drop-zone-label">${esc(zone.label)}</div>
+      </div>
+    </div>`;
+
+  attachDragEvents();
+}
+
+// =====================================
+// LEVEL 3: MULTI-MATCH UI
+// =====================================
+function buildMultiMatchUI(q) {
+  const pool = document.getElementById('draggables-pool');
+  const zonesContainer = document.getElementById('drop-zones-container');
+
+  const items = shuffle([...q.items]);
+
+  pool.innerHTML = items.map((item, i) =>
+    `<div class="drag-item" data-val="${esc(item.text)}" data-idx="${i}" draggable="true">${esc(item.text)}</div>`
+  ).join('');
+
+  zonesContainer.innerHTML = `
+    <div class="drop-zones multi-col">
+      <div class="drop-zone-col">
+        <div class="col-title">🌍 Rotation</div>
+        <div class="drop-zone" id="dz-rotation" data-zone="rotation">
+          <span class="placeholder">Drag here</span>
+        </div>
+        <div class="drop-zone" id="dz-rotation-2" data-zone="rotation">
+          <span class="placeholder">Drag here</span>
+        </div>
+      </div>
+      <div class="drop-zone-col">
+        <div class="col-title">☀️ Revolution</div>
+        <div class="drop-zone" id="dz-revolution" data-zone="revolution">
+          <span class="placeholder">Drag here</span>
+        </div>
+        <div class="drop-zone" id="dz-revolution-2" data-zone="revolution">
+          <span class="placeholder">Drag here</span>
+        </div>
+      </div>
+    </div>`;
+
+  attachDragEvents();
+}
+
+// =====================================
+// DRAG & DROP ENGINE
+// =====================================
+function attachDragEvents() {
+  const pool = document.getElementById('draggables-pool');
+
+  // Mouse drag
+  pool.querySelectorAll('.drag-item').forEach(item => {
+    item.addEventListener('dragstart', onDragStart);
+    item.addEventListener('dragend', onDragEnd);
+    // Touch
+    item.addEventListener('touchstart', onTouchStart, {passive: false});
+  });
+
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', onDragOver);
+    zone.addEventListener('dragleave', onDragLeave);
+    zone.addEventListener('drop', onDrop);
+  });
+}
+
+// --- Mouse Events ---
+function onDragStart(e) {
+  state.draggingItem = e.currentTarget.dataset.val;
+  state.draggingEl = e.currentTarget;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', state.draggingItem);
+}
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  state.draggingItem = null;
+  state.draggingEl = null;
+}
+function onDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const val = e.dataTransfer.getData('text/plain') || state.draggingItem;
+  if (!val) return;
+  handleDrop(e.currentTarget, val);
+}
+
+// --- Touch Events ---
+function onTouchStart(e) {
+  if (state.answered) return;
+  e.preventDefault();
+  const item = e.currentTarget;
+  const touch = e.touches[0];
+  const rect = item.getBoundingClientRect();
+
+  state.draggingItem = item.dataset.val;
+  state.draggingEl = item;
+  state.touchOffsetX = touch.clientX - rect.left;
+  state.touchOffsetY = touch.clientY - rect.top;
+
+  // Create ghost
+  const ghost = item.cloneNode(true);
+  ghost.style.cssText = `position:fixed;pointer-events:none;z-index:9999;opacity:0.9;transition:none;
+    left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;`;
+  ghost.classList.remove('dragging');
+  document.body.appendChild(ghost);
+  state.ghostEl = ghost;
+  item.style.opacity = '0.3';
+
+  document.addEventListener('touchmove', onTouchMove, {passive:false});
+  document.addEventListener('touchend', onTouchEnd);
+}
+
+function onTouchMove(e) {
+  e.preventDefault();
+  const touch = e.touches[0];
+  if (state.ghostEl) {
+    state.ghostEl.style.left = (touch.clientX - state.touchOffsetX) + 'px';
+    state.ghostEl.style.top = (touch.clientY - state.touchOffsetY) + 'px';
+  }
+  // Highlight drop zones under finger
+  document.querySelectorAll('.drop-zone').forEach(z => {
+    const r = z.getBoundingClientRect();
+    if (touch.clientX>=r.left&&touch.clientX<=r.right&&touch.clientY>=r.top&&touch.clientY<=r.bottom) {
+      z.classList.add('drag-over');
+    } else {
+      z.classList.remove('drag-over');
+    }
+  });
+}
+
+function onTouchEnd(e) {
+  document.removeEventListener('touchmove', onTouchMove);
+  document.removeEventListener('touchend', onTouchEnd);
+
+  if (state.ghostEl) { state.ghostEl.remove(); state.ghostEl = null; }
+  if (state.draggingEl) state.draggingEl.style.opacity = '';
+
+  const touch = e.changedTouches[0];
+  let dropped = false;
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.classList.remove('drag-over');
+    const r = zone.getBoundingClientRect();
+    if (!dropped && touch.clientX>=r.left&&touch.clientX<=r.right&&touch.clientY>=r.top&&touch.clientY<=r.bottom) {
+      handleDrop(zone, state.draggingItem);
+      dropped = true;
+    }
+  });
+
+  state.draggingItem = null;
+  state.draggingEl = null;
+}
+
+// =====================================
+// DROP HANDLER
+// =====================================
+function handleDrop(zone, val) {
+  if (state.answered) return;
+  if (!val) return;
+
+  // Already filled? swap back
+  if (zone.classList.contains('filled')) {
+    returnToPool(zone);
+  }
+
+  // Place item
+  const pool = document.getElementById('draggables-pool');
+  const dragEl = pool.querySelector(`[data-val="${CSS.escape(val)}"]`);
+
+  zone.innerHTML = `<div class="placed-item" onclick="returnFromZone(this,'${esc(val)}')">${esc(val)}</div>`;
+  zone.classList.add('filled');
+  if (dragEl) dragEl.classList.add('placed');
+
+  // Check if all zones filled => auto-check
+  checkAllFilled();
+}
+
+function returnToPool(zone) {
+  const placed = zone.querySelector('.placed-item');
+  if (!placed) return;
+  const val = placed.textContent;
+  zone.innerHTML = '<span class="placeholder">Drop answer here</span>';
+  zone.classList.remove('filled','correct','incorrect');
+
+  const pool = document.getElementById('draggables-pool');
+  const item = pool.querySelector(`[data-val="${CSS.escape(val)}"]`);
+  if (item) item.classList.remove('placed');
+}
+
+function returnFromZone(el, val) {
+  if (state.answered) return;
+  const zone = el.closest('.drop-zone');
+  const isMulti = state.currentLevel === 2;
+  zone.innerHTML = `<span class="placeholder">${isMulti ? 'Drag here' : 'Drop answer here'}</span>`;
+  zone.classList.remove('filled','correct','incorrect');
+
+  const pool = document.getElementById('draggables-pool');
+  const item = pool.querySelector(`[data-val="${CSS.escape(val)}"]`);
+  if (item) item.classList.remove('placed');
+}
+
+function checkAllFilled() {
+  const zones = document.querySelectorAll('.drop-zone.filled');
+  const allZones = document.querySelectorAll('.drop-zone');
+
+  if (state.currentLevel < 2) {
+    // Only 1 zone needed
+    if (zones.length >= 1) evaluateMatchOne();
+  } else {
+    // Need items.length zones filled (2 for our L3 questions)
+    const q = currentQ();
+    if (zones.length >= q.items.length) evaluateMultiMatch();
+  }
+}
+
+// =====================================
+// EVALUATION: Level 1 & 2
+// =====================================
+function evaluateMatchOne() {
+  if (state.answered) return;
+  const q = currentQ();
+  const zone = document.getElementById('dz-0');
+  if (!zone) return;
+  const placed = zone.querySelector('.placed-item');
+  if (!placed) return;
+
+  state.answered = true;
+  state.totalAttempts++;
+  const correct = placed.textContent.trim() === q.answer;
+
+  zone.classList.add(correct ? 'correct' : 'incorrect');
+
+  if (correct) {
+    state.totalCorrect++;
+    addScore(GAME_CONFIG.pointsPerCorrect);
+    showFeedback(true, '✅ Correct! Well done, Space Explorer!');
+    placed.closest('.drop-zone').querySelector('.placed-item') &&
+      placed.animate([{transform:'scale(1.1)',color:'#00e676'},{transform:'scale(1)'}],{duration:400});
+  } else {
+    addScore(GAME_CONFIG.pointsPerWrong);
+    showFeedback(false, `❌ Not quite! The answer was: ${q.answer}`);
+    // Show correct
+    const correctEl = document.querySelector(`[data-val="${CSS.escape(q.answer)}"]`);
+    if (correctEl) { correctEl.classList.remove('placed'); correctEl.classList.add('correct-anim'); }
+  }
+
+  document.getElementById('next-btn').disabled = false;
+  updateHUD();
+}
+
+// =====================================
+// EVALUATION: Level 3
+// =====================================
+function evaluateMultiMatch() {
+  if (state.answered) return;
+  const q = currentQ();
+  state.answered = true;
+  state.totalAttempts++;
+
+  stopTimer();
+
+  let allCorrect = true;
+  const zones = document.querySelectorAll('.drop-zone.filled');
+  let correctCount = 0;
+
+  // For each placed item, check if it's in the right zone-type
+  zones.forEach(zone => {
+    const zoneType = zone.dataset.zone; // "rotation" or "revolution"
+    const placed = zone.querySelector('.placed-item');
+    if (!placed) return;
+    const val = placed.textContent.trim();
+    const correctItem = q.items.find(item => item.text === val);
+    const isCorrect = correctItem && correctItem.correctZone === zoneType;
+    zone.classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (isCorrect) correctCount++;
+    else allCorrect = false;
+  });
+
+  const allQ = q.items.length;
+  if (correctCount === allQ) {
+    state.totalCorrect++;
+    let bonus = 0;
+    if (state.timerRemaining > GAME_CONFIG.level3TimerSeconds * 0.6) {
+      bonus = GAME_CONFIG.pointsPerCorrect * (GAME_CONFIG.level3BonusMultiplier - 1);
+    }
+    addScore(GAME_CONFIG.pointsPerCorrect + bonus);
+    showFeedback(true, bonus > 0 ? `✅ Perfect! Speed Bonus: +${bonus} pts! 🚀` : '✅ Perfect match! Great work!');
+  } else {
+    addScore(GAME_CONFIG.pointsPerWrong);
+    showFeedback(false, `❌ ${correctCount}/${allQ} correct. Check the highlighted zones!`);
+  }
+
+  document.getElementById('next-btn').disabled = false;
+  updateHUD();
+}
+
+// =====================================
+// LEADERBOARD
+// =====================================
+function saveScore(name, score, time, accuracy) {
+  let board = getLeaderboard();
+  board.push({ name, score, time, accuracy, date: new Date().toLocaleDateString() });
+  board.sort((a,b) => b.score - a.score);
+  board = board.slice(0, GAME_CONFIG.maxLeaderboardEntries);
+  localStorage.setItem(GAME_CONFIG.leaderboardKey, JSON.stringify(board));
+}
+
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem(GAME_CONFIG.leaderboardKey)) || []; }
+  catch { return []; }
+}
+
+function renderLeaderboard() {
+  const board = getLeaderboard();
+  const list = document.getElementById('lb-list');
+  if (!board.length) {
+    list.innerHTML = '<div class="lb-empty">🌌 No scores yet. Be the first Space Explorer!</div>';
+    return;
+  }
+  const rankStyles = ['gold','silver','bronze'];
+  const rankEmojis = ['🥇','🥈','🥉'];
+  list.innerHTML = board.map((entry, i) => `
+    <div class="lb-row">
+      <div class="lb-rank ${rankStyles[i]||''}">${rankEmojis[i]||'#'+(i+1)}</div>
+      <div class="lb-name">${esc(entry.name)}</div>
+      <div class="lb-score">⭐ ${entry.score}</div>
+      <div class="lb-time">${entry.time}s · ${entry.accuracy}%</div>
+    </div>`).join('');
+}
+
+function confirmResetLeaderboard() { showModal('modal-confirm-reset'); }
+
+function resetLeaderboard() {
+  localStorage.removeItem(GAME_CONFIG.leaderboardKey);
+  closeModal('modal-confirm-reset');
+  renderLeaderboard();
+}
+
+// =====================================
+// CONFETTI
+// =====================================
+function confetti(count=40) {
+  const colors = ['#ffd600','#00e5ff','#b24bff','#00e676','#ff3d71','#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --dur:${(Math.random()*1.5+1.5).toFixed(1)}s;
+      --del:${(Math.random()*0.8).toFixed(2)}s;
+      transform:rotate(${Math.random()*360}deg);
+      width:${Math.random()*8+4}px;height:${Math.random()*8+4}px;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+// =====================================
+// UTILITIES
+// =====================================
+function shuffle(arr) {
+  for (let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+// =====================================
+// KEYBOARD ACCESSIBILITY
+// =====================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.querySelector('.modal-overlay.active')) {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    } else if (state.paused) {
+      togglePause();
+    }
+  }
+  if (e.key === 'p' || e.key === 'P') {
+    if (document.getElementById('screen-game').classList.contains('active')) togglePause();
+  }
+});
+
+// =====================================
+// INIT
+// =====================================
+buildStarfield();
+
+// Teacher console guide
+console.log(`
+╔═══════════════════════════════════════╗
+║  ROTATION & REVOLUTION ADVENTURE      ║
+║  Teacher Editing Guide                ║
+╠═══════════════════════════════════════╣
+║ Edit in the TEACHER EDITABLE section: ║
+║  • LEVEL1_QUESTIONS  (Rotation)        ║
+║  • LEVEL2_QUESTIONS  (Revolution)      ║
+║  • LEVEL3_QUESTIONS  (Compare/Sort)    ║
+║  • GAME_CONFIG       (Points, Timer)   ║
+║  • ACHIEVEMENTS      (Badge titles)    ║
+╚═══════════════════════════════════════╝
+`);
+</script>
+
+<!--
+=====================================
+TEACHER EDITING GUIDE
+=====================================
+HOW TO MODIFY THIS GAME:
+1. Find "TEACHER EDITABLE CONTENT AREA" in the <script> section.
+2. Edit LEVEL1_QUESTIONS, LEVEL2_QUESTIONS, LEVEL3_QUESTIONS arrays.
+3. Each question in L1/L2 needs: question, zones[{label}], answer, options[], hint.
+4. Each question in L3 needs: question, items[{text, correctZone}], hint.
+   correctZone must be "rotation" or "revolution".
+5. Change GAME_CONFIG values to adjust scoring, timer, or leaderboard size.
+6. Change ACHIEVEMENTS array to add new badge titles at score thresholds.
+
+TO CHANGE THE TOPIC (e.g., Solar System, Food Chains):
+1. Replace the question/answer/hint content in all three level arrays.
+2. Change GAME_CONFIG.levelTitles to match your new topic.
+3. Update the planet/space emoji icons to match your theme.
+4. Keep the structure the same — only change text content.
+
+TO ADD MORE LEVELS:
+1. Create a new question array (e.g., LEVEL4_QUESTIONS).
+2. Add it to ALL_LEVELS: const ALL_LEVELS = [..., LEVEL4_QUESTIONS];
+3. Add a title to GAME_CONFIG.levelTitles.
+4. Update the level count references (currently 3 levels).
+
+FUTURE UPGRADE IDEAS:
+- Multiplayer: Use WebSockets or Firebase Realtime DB to sync scores live.
+- Online Ranking: Replace localStorage with a REST API (Node.js + MongoDB).
+- Audio: Add Web Audio API sounds for correct/wrong feedback.
+- Images: Replace text drag items with image-based cards.
+- Export Scores: Add a CSV download button for teacher grade export.
+=====================================
+-->
+</body>
+</html>
